@@ -10,6 +10,12 @@ use Intervention\Image\Interfaces\ImageInterface;
 
 class LaravelFaviconGenerator
 {
+    /**
+     * Target long-edge size (px) for rasterized SVG sources. The largest
+     * generated icon is 512px, so rasterize with headroom.
+     */
+    private const SVG_TARGET_PX = 640;
+
     protected ImageManager $imageManager;
 
     protected string $outputPath;
@@ -42,7 +48,7 @@ class LaravelFaviconGenerator
         $this->generatedFiles = [];
         $this->ensureOutputDirectoryExists();
 
-        $sourceImage = $this->imageManager->decodePath($sourceImagePath);
+        $sourceImage = $this->decodeSourceImage($sourceImagePath);
 
         // Generate each favicon type
         $this->generateIcoFavicon($sourceImage);
@@ -53,6 +59,80 @@ class LaravelFaviconGenerator
         $this->generateWebManifest($manifestOptions);
 
         return $this->generatedFiles;
+    }
+
+    /**
+     * Decode the source image. SVG sources are rasterized through Imagick
+     * since GD cannot read them; other formats go through the configured
+     * driver.
+     *
+     * @param  string  $sourceImagePath  Path to the source image file
+     * @return ImageInterface The decoded source image
+     */
+    protected function decodeSourceImage(string $sourceImagePath): ImageInterface
+    {
+        if (pathinfo($sourceImagePath, PATHINFO_EXTENSION) === 'svg') {
+            return $this->decodeSvgSource($sourceImagePath);
+        }
+
+        return $this->imageManager->decodePath($sourceImagePath);
+    }
+
+    /**
+     * Rasterize an SVG source via Imagick. Re-renders at a higher density
+     * when the first pass lands below self::SVG_TARGET_PX — SVGs without
+     * an intrinsic size render small at the default density.
+     *
+     * @param  string  $sourceImagePath  Path to the SVG file
+     * @return ImageInterface The rasterized image
+     */
+    protected function decodeSvgSource(string $sourceImagePath): ImageInterface
+    {
+        if (! extension_loaded('imagick') || ! class_exists(\Imagick::class)) {
+            throw new \InvalidArgumentException(
+                "Cannot rasterize SVG source '{$sourceImagePath}': the Imagick extension is required."
+            );
+        }
+
+        if (\Imagick::queryFormats('SVG') === []) {
+            throw new \InvalidArgumentException(
+                "Cannot rasterize SVG source '{$sourceImagePath}': Imagick has no SVG delegate."
+            );
+        }
+
+        $imagick = $this->readSvg($sourceImagePath);
+        $width = $imagick->getImageWidth();
+
+        if ($width > 0 && $width < self::SVG_TARGET_PX) {
+            $imagick = $this->readSvg(
+                $sourceImagePath,
+                (int) ceil(96 * self::SVG_TARGET_PX / $width),
+            );
+        }
+
+        return $this->imageManager->decode($imagick);
+    }
+
+    /**
+     * Read an SVG file into an Imagick instance, optionally at a given
+     * density (ImageMagick treats SVG px as ~96dpi units).
+     *
+     * @param  string  $path  Path to the SVG file
+     * @param  int|null  $density  Rendering density in dpi, null for default
+     */
+    protected function readSvg(string $path, ?int $density = null): \Imagick
+    {
+        $imagick = new \Imagick;
+
+        if ($density !== null) {
+            $imagick->setResolution($density, $density);
+        }
+
+        $imagick->setBackgroundColor(new \ImagickPixel('transparent'));
+        $imagick->readImage($path);
+        $imagick->setIteratorIndex(0);
+
+        return $imagick;
     }
 
     /**
