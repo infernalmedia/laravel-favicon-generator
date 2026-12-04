@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-favicon-generator` will be documented in this file.
 
+## v2.0.2 - 2026-12-04
+
+### What's Changed
+
+- allow SVG files as favicon source image
+
+**Full Changelog**: https://github.com/infernalmedia/laravel-favicon-generator/compare/v2.0.1...v2.0.2
+
 ## v2.0.0 - 2026-10-16
 
 **Full Changelog**: https://github.com/infernalmedia/laravel-favicon-generator/commits/v2.0.0
