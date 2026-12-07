@@ -17,6 +17,7 @@
 - Publish config: `php artisan vendor:publish --tag="favicon-generator-config"`
 - Publish views: `php artisan vendor:publish --tag="favicon-generator-views"`
 - Programmatic: `(new InfernalMedia\LaravelFaviconGenerator\LaravelFaviconGenerator)->generate($path, $manifestOptions)`
+- Laravel Boost: ships a skill at `resources/boost/skills/favicon-generation/` auto-discovered by `boost:install`/`boost:update`
 
 ## Generated files
 

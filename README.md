@@ -47,6 +47,13 @@ Optionally, you can publish the views using:
 php artisan vendor:publish --tag="favicon-generator-views"
 ```
 
+### Laravel Boost
+
+The package ships a [Laravel Boost](https://github.com/laravel/boost) skill.
+When the package is a direct dependency of your application,
+`php artisan boost:install` (and `boost:update`) discovers it automatically,
+giving AI coding agents the favicon generation workflow.
+
 ## Usage
 
 ### Generating Favicons

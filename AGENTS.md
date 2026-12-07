@@ -17,6 +17,9 @@ single source image via the `favicon:generate` Artisan command, and ships a
 - `src/Commands/LaravelFaviconGeneratorCommand.php` — `favicon:generate` command
 - `src/View/Components/FaviconMeta.php` + `resources/views/components/favicon-meta.blade.php`
 - `src/LaravelFaviconGeneratorServiceProvider.php` — package registration
+- `resources/boost/skills/favicon-generation/SKILL.md` — Laravel Boost skill
+  shipped with the package (auto-discovered by `boost:install`/`boost:update`
+  when the package is a direct dependency)
 - `config/favicon-generator.php` — output path, favicon types, manifest content
 - `tests/` — PHPUnit tests on orchestra/testbench
 
