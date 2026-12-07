@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-favicon-generator` will be documented in this file.
 
+## v2.1.0 - 2026-12-07
+
+**Full Changelog**: https://github.com/infernalmedia/laravel-favicon-generator/compare/v2.0.2...v2.1.0
+
 ## v2.0.2 - 2026-12-04
 
 ### What's Changed
